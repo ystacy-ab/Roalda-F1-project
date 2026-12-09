@@ -1,0 +1,7 @@
+# Databricks Apps runtime config (the app is deployed from the repository root so it can import src/f1lab)
+command: ["streamlit", "run", "app/Home.py", "--server.headless", "true"]
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: warehouse
+  - name: F1LAB_CATALOG
+    value: f1lab
