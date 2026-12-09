@@ -1,0 +1,12 @@
+# Databricks profile with a reduced scope that fits one run in Databricks Free Edition quotas.
+# Lap-level data for every season 2018-2026 (sprint, qualifying, race), car telemetry only for a few
+# weekends. Same tables and code as `databricks`; switching back to the full scope is only a profile change.
+extends: databricks.yml
+
+scope:
+  sessions: [SQ, S, Q, R]
+
+telemetry:
+  seasons: [2025, 2026]
+  events: [Australian Grand Prix, Chinese Grand Prix, Japanese Grand Prix, Italian Grand Prix]
+  sessions: [Q, R]

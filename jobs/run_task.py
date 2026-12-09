@@ -10,4 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "src"))
 from f1lab.pipeline import main  # noqa: E402
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    # Serverless runs this file inside IPython, where even sys.exit(0) marks the task as failed:
+    # raise only on a real error.
+    rc = main(sys.argv[1:])
+    if rc:
+        raise SystemExit(rc)
