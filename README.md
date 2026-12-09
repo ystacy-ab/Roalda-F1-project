@@ -281,7 +281,31 @@ Databricks SQL warehouse when deployed as a Databricks App (`resources/f1lab_app
 | Tetiana Moroz | EDA and visualisations, tyre degradation and lap-time models, 2026 analysis | `analysis/`, `models/` |
 | Daryna Nychyporuk | strategy simulator, web application, demo | `strategy/`, `app/` |
 
-## 9. How to run
+## 9. Use of AI tools
+
+**What we used AI for**
+
+* Implementation: a minor part of the code, mainly help with fixing errors.
+* Review: checking the project against the course requirements.
+* Documentation: Claude (Anthropic) drafted the text of this README from the pipeline's generated report
+  (`reports/REPORT.md`), the code and the Databricks job run, and cross-checked its numbers against them. The team
+  treated this as a draft: every number was compared with `reports/REPORT.md` and the Databricks run.
+
+**What the team did**
+
+* Chose the topic and wrote the proposal: questions, data sources and scope.
+* Made the design decisions: the medallion layers, incremental processing, which models to build and how to
+  evaluate them.
+* Implementation: the main part of the code.
+* Debugging on Databricks: diagnosing serverless-specific failures of the workflow job. Two examples: a task
+  marked as failed after `sys.exit(0)`, and Python UDF workers that could not import the `f1lab` package.
+* Ran the pipeline in Databricks, created and repaired the workflow job, and deployed the app.
+* Reviewed the generated code, results and texts, and decided what to keep, change or drop.
+* Presentation
+* Prepared and delivered the presentation and the live demo. Individual responsibilities are listed in
+  section 8.
+
+## 10. How to run
 
 ### Locally
 
@@ -334,7 +358,7 @@ databricks bundle run f1lab_pipeline -t dev
 
 Without the CLI, the same job can be created from a notebook with the Jobs API (as done for the demo run).
 
-## 10. Project structure
+## 11. Project structure
 
 ```
 conf/                 pipeline.yml (production scope), local.yml (laptop subset), databricks.yml,
