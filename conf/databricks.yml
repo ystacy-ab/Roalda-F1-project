@@ -1,0 +1,13 @@
+# Databricks profile: Unity Catalog tables + a volume for raw files, models and caches.
+# Create once:  CREATE CATALOG f1lab; CREATE SCHEMA f1lab.raw; CREATE VOLUME f1lab.raw.files;
+extends: pipeline.yml
+
+storage:
+  landing_root: /Volumes/f1lab/raw/files/landing
+  lake_root: /Volumes/f1lab/raw/files/lake      # model artefacts + run state
+  mode: catalog                                 # Delta tables as f1lab.<layer>.<table>
+  catalog: f1lab
+
+timing:
+  fastf1_cache: /Volumes/f1lab/raw/files/fastf1_cache
+  max_workers: 32

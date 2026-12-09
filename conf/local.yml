@@ -1,0 +1,15 @@
+# Local development profile. It inherits everything from pipeline.yml and overrides these keys.
+# Lap-level data for all seasons (cheap: a few hundred MB), telemetry only for a few
+# weekends, so the full pipeline runs on a laptop in well under an hour.
+extends: pipeline.yml
+
+scope:
+  sessions: [SQ, S, Q, R]
+
+telemetry:
+  seasons: [2025, 2026]
+  events: [Italian Grand Prix, Japanese Grand Prix]
+  sessions: [Q, R]
+
+openf1:
+  min_season: 2025

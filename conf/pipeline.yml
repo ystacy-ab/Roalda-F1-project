@@ -1,0 +1,90 @@
+# F1 Strategy Lab: production pipeline configuration.
+# Every path may be overridden with environment variables (see f1lab/config.py).
+
+storage:
+  # Root for raw downloaded files (landing zone).
+  # Databricks: a Unity Catalog volume, e.g. /Volumes/f1lab/raw/landing
+  landing_root: ./data/landing
+  # Root for Delta tables when mode == path. Databricks: an external location or /Volumes path.
+  lake_root: ./data/lake
+  # path    -> Delta tables at {lake_root}/{layer}/{table}
+  # catalog -> managed tables {catalog}.{layer}.{table} (Databricks Unity Catalog)
+  mode: path
+  catalog: f1lab
+
+scope:
+  seasons: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  # Optional list of event names to restrict to (empty = all events of the season).
+  events: []
+  # Session codes: FP1 FP2 FP3 SQ (sprint qualifying / shootout) S (sprint) Q R
+  sessions: [FP1, FP2, FP3, SQ, S, Q, R]
+
+timing:
+  # auto: FastF1 when F1_USERNAME/F1_PASSWORD are set, TracingInsights archive otherwise.
+  # fastf1 | tracinginsights | auto
+  source: auto
+  tracinginsights_base: https://raw.githubusercontent.com/TracingInsights
+  fastf1_cache: ./data/fastf1_cache
+  # Do not try to ingest a session until this many hours after it ended.
+  availability_delay_hours: 6
+  max_workers: 16
+
+telemetry:
+  enabled: true
+  # Telemetry is ~2M rows per weekend; it can be limited independently of lap data.
+  seasons: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  events: []
+  sessions: [Q, R, S, SQ, FP1, FP2, FP3]
+  grid_step_m: 10.0
+  n_segments: 25
+
+jolpica:
+  enabled: true
+  base_url: https://api.jolpi.ca/ergast/f1
+  min_interval_s: 0.3     # stays under 4 req/s burst
+  page_size: 100
+
+openf1:
+  enabled: true
+  base_url: https://api.openf1.org/v1
+  min_season: 2023
+  min_interval_s: 2.1     # free tier: keep under 30 req/min
+  endpoints: [stints, pit, weather, race_control]
+
+domain:
+  # Fuel model (assumptions documented in README):
+  fuel_effect_s_per_kg: 0.03
+  start_fuel_kg: {2018: 105, 2019: 110, 2020: 110, 2021: 110, 2022: 110, 2023: 110, 2024: 110, 2025: 110, 2026: 70}
+  outlier_pct: 1.07       # laps slower than 107% of the driver's median clean lap are outliers
+  regulation_eras:
+    "2018": [2018, 2018]
+    "2019-2021": [2019, 2021]
+    "2022-2025": [2022, 2025]
+    "2026": [2026, 2026]
+
+models:
+  min_laps_per_fit: 25
+  max_tyre_life: 60
+  laptime_test_season: latest   # hold out the most recent complete season
+  gbt_max_iter: 60
+  gbt_max_depth: 6
+
+strategy:
+  n_simulations: 2000
+  max_stops: 3
+  min_stint_laps: 5
+  pit_lap_step: 1
+  top_k_for_monte_carlo: 40
+  sc_lap_time_factor: 1.40
+  vsc_lap_time_factor: 1.30
+  sc_pit_loss_factor: 0.45
+  vsc_pit_loss_factor: 0.65
+  sc_duration_laps: [3, 6]
+  vsc_duration_laps: [1, 3]
+  sc_reaction_window: 6
+  lap_noise_s: 0.35
+  pit_window_tolerance_s: 3.0
+  seed: 42
+
+quality:
+  fail_on_error: true
