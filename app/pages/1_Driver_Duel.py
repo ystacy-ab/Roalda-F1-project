@@ -14,7 +14,7 @@ st.caption("Telemetry of both laps is aligned to the same 10 m distance grid, so
 if not exists("gold", "telemetry_lap_index"):
     st.warning("No telemetry in the lakehouse yet (check `telemetry` scope in the pipeline config).")
     st.stop()
-idx_all = table("gold", "telemetry_lap_index", columns=("season", "round"))
+idx_all = table("gold", "telemetry_lap_index", columns=("season", "round"), distinct=True)
 season, rnd, ev = pick_event("duel", idx_all)
 idx = table("gold", "telemetry_lap_index", (("season", "==", season), ("round", "==", rnd)))
 idx = idx[idx["coverage_ok"].fillna(False)]
@@ -43,8 +43,11 @@ c1, c2 = st.columns(2)
 drv_a, lap_a = lap_picker(c1, "A", 0)
 drv_b, lap_b = lap_picker(c2, "B", 1)
 
-tel = table("silver", "telemetry", (("season", "==", season), ("round", "==", rnd), ("session", "==", session),
-                                    ("driver", "in", tuple({drv_a, drv_b}))))
+# only the two selected laps and the columns the charts use: a full event is millions of rows on the complete data
+with st.spinner("Loading telemetry…"):
+    tel = table("silver", "telemetry", (("season", "==", season), ("round", "==", rnd), ("session", "==", session),
+                                        ("driver", "in", tuple(sorted({drv_a, drv_b}))), ("lap_number", "in", tuple(sorted({lap_a, lap_b})))),
+                ("driver", "lap_number", "grid_idx", "distance_m", "time_s", "speed", "throttle", "brake"))
 a = tel[(tel["driver"] == drv_a) & (tel["lap_number"] == lap_a)].sort_values("grid_idx").set_index("grid_idx")
 b = tel[(tel["driver"] == drv_b) & (tel["lap_number"] == lap_b)].sort_values("grid_idx").set_index("grid_idx")
 common = a.index.intersection(b.index)
@@ -59,7 +62,7 @@ if col_a.lower() == col_b.lower():  # teammates share a colour
     col_b = "#ffffff" if col_a.lower() != "#ffffff" else "#888888"
 name_a, name_b = f"{drv_a} L{lap_a}", f"{drv_b} L{lap_b}"
 
-layout = table("gold", "track_layout", (("season", "==", season), ("round", "==", rnd))).sort_values("grid_idx")
+layout = table("gold", "track_layout", (("season", "==", season), ("round", "==", rnd)), ("grid_idx", "segment", "x", "y")).sort_values("grid_idx")
 seg_of = layout.set_index("grid_idx")["segment"].reindex(common).ffill().bfill().astype(int)
 
 

@@ -13,12 +13,12 @@ st.caption("Each driver's executed strategy is replayed in the simulator and com
            "**expected** (average over simulated races with random safety cars) and **hindsight** (on the race's real "
            "safety-car / VSC laps, with the recommended plan allowed to react to them). Positive Δ = actual plan slower.")
 
-review = table("ml", "race_review")
-if review.empty:
+races = table("ml", "race_review", columns=("season", "round"), distinct=True)
+if races.empty:
     st.warning("Run the strategy task first.")
     st.stop()
-season, rnd, ev = pick_event("review", review)
-rv = review[(review["season"] == season) & (review["round"] == rnd)].copy()
+season, rnd, ev = pick_event("review", races)
+rv = table("ml", "race_review", (("season", "==", season), ("round", "==", rnd))).copy()
 rec = table("ml", "strategy_recommendations", (("season", "==", season), ("round", "==", rnd)))
 stints = table("gold", "stints", (("season", "==", season), ("round", "==", rnd), ("session", "==", "R")))
 sc = table("gold", "lap_features", (("season", "==", season), ("round", "==", rnd), ("session", "==", "R")),

@@ -10,9 +10,7 @@ st.title("Tyre degradation explorer")
 st.caption("Clean green-flag race laps, fuel-corrected, relative to each driver's median lap in that race. "
            "Points = observed mean per tyre age; lines = robust quadratic fit.")
 
-fits = table("ml", "tyre_deg_fits")
-points = table("ml", "tyre_deg_points")
-curves = table("ml", "tyre_deg_curves")
+fits = table("ml", "tyre_deg_fits")  # one row per fit: small
 if fits.empty:
     st.warning("Run the tyre_model task first.")
     st.stop()
@@ -31,6 +29,8 @@ if mode == "One race":
     s2 = sub[sub["season"] == season]
     label = c2.selectbox("Race", list(s2["label"]), index=len(s2) - 1)
     rnd = int(s2[s2["label"] == label]["round"].iloc[0])
+    points = table("ml", "tyre_deg_points", (("season", "==", season), ("round", "==", rnd)))
+    curves = table("ml", "tyre_deg_curves", (("level", "==", "race"), ("season", "==", season), ("round", "==", rnd)))
     for comp in compounds:
         p = points[(points["season"] == season) & (points["round"] == rnd) & (points["compound"] == comp) & (points["n"] >= 3)]
         cv = curves[(curves["level"] == "race") & (curves["season"] == season) & (curves["round"] == rnd) & (curves["compound"] == comp)]
@@ -50,6 +50,7 @@ elif mode == "Circuit across seasons":
     race_fits = fits[(fits["level"] == "race") & (fits["compound"] == comp)]
     rounds = ev[ev["circuit_id"] == circuit][["season", "round"]]
     race_fits = race_fits.merge(rounds, on=["season", "round"])
+    curves = table("ml", "tyre_deg_curves", (("level", "==", "race"), ("circuit_id", "==", circuit), ("compound", "==", comp)))
     palette = ["#4c78a8", "#f58518", "#54a24b", "#e45756", "#72b7b2", "#b279a2", "#ff9da6", "#9d755d", "#eeca3b"]
     for i, r in enumerate(race_fits.sort_values("season").itertuples()):
         cv = curves[(curves["level"] == "race") & (curves["season"] == r.season) & (curves["round"] == r.round) & (curves["compound"] == comp)]
@@ -59,6 +60,7 @@ elif mode == "Circuit across seasons":
     shown = race_fits
     stints = pd.DataFrame()
 else:
+    curves = table("ml", "tyre_deg_curves", (("level", "==", "era"),))
     for comp in compounds:
         for era, dash in zip(sorted(curves["regulation_era"].dropna().unique()), ["dot", "dash", "solid", "longdash"]):
             cv = curves[(curves["level"] == "era") & (curves["regulation_era"] == era) & (curves["compound"] == comp) & ~curves["extrapolated"]]

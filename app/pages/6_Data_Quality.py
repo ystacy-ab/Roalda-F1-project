@@ -2,7 +2,7 @@
 import pandas as pd
 import streamlit as st
 
-from data import exists, table
+from data import count_by, exists, table
 
 st.set_page_config(page_title="Data Quality · F1 Strategy Lab", page_icon="🏁", layout="wide")
 st.title("Data quality")
@@ -27,6 +27,6 @@ hist = dq.pivot_table(index="run_ts", columns="check_name", values="value", aggf
 st.line_chart(hist[[c for c in hist.columns if hist[c].max() <= 1.0]])
 
 st.subheader("Why race laps are excluded from modelling")
-lf = table("gold", "lap_features", (("session", "==", "R"),), ("season", "invalid_reason", "is_clean"))
+lf = count_by("gold", "lap_features", ("season", "invalid_reason"), (("session", "==", "R"),))
 r = lf.assign(reason=lf["invalid_reason"].fillna("clean").str.split(",")).explode("reason")
-st.bar_chart(r.groupby(["season", "reason"]).size().unstack(fill_value=0))
+st.bar_chart(r.groupby(["season", "reason"])["n"].sum().unstack(fill_value=0))
