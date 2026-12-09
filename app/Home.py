@@ -16,7 +16,7 @@ if ev.empty:
     st.stop()
 
 laps = table("gold", "driver_session_summary", columns=("season", "session", "n_laps"))
-tel = table("gold", "telemetry_lap_index", columns=("season", "round")) if exists("gold", "telemetry_lap_index") else pd.DataFrame()
+tel = table("gold", "telemetry_lap_index", columns=("season", "round"), distinct=True) if exists("gold", "telemetry_lap_index") else pd.DataFrame()
 recs = table("ml", "strategy_params", columns=("season", "round")) if exists("ml", "strategy_params") else pd.DataFrame()
 
 c = st.columns(5)
