@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-app = ["streamlit>=1.35", "plotly>=5.20", "deltalake>=0.18"]
+app = ["streamlit>=1.40,<1.69", "plotly>=5.20", "deltalake>=0.18"]
 reports = ["matplotlib>=3.8"]
 dev = ["pytest>=8"]
 

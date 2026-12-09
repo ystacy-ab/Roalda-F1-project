@@ -1,5 +1,5 @@
 # Web app dependencies (Databricks Apps installs this file; locally use `pip install -e ".[app]"`)
-streamlit>=1.35
+streamlit>=1.40,<1.69  # tested on 1.68; later versions drop use_container_width used by the pages
 plotly>=5.20
 pandas>=2.0,<3
 numpy>=1.26
