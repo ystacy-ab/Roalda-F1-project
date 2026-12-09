@@ -24,6 +24,7 @@ from pyspark.sql import functions as F
 
 from ..config import Config
 from ..storage import Lake
+from ..spark import cache, unpersist
 
 log = logging.getLogger(__name__)
 
@@ -63,7 +64,7 @@ def _metrics(pred, split: str, model: str) -> list[tuple]:
 
 
 def train_laptime_model(cfg: Config, lake: Lake, full: bool = False) -> dict:
-    data = _dataset(lake).cache()
+    data = cache(_dataset(lake))
     seasons = sorted(r["season"] for r in data.select("season").distinct().collect())
     stable = [s for s in seasons if cfg.era_of(s) != cfg.era_of(seasons[-1])] or seasons
     test_season = stable[-1] if len(stable) > 1 else seasons[-1]
@@ -77,7 +78,7 @@ def train_laptime_model(cfg: Config, lake: Lake, full: bool = False) -> dict:
     rows = []
     preds = {}
     for split, df in [("train", train), ("test", test), ("new_regulations", newreg)]:
-        p = model.transform(df).cache()
+        p = cache(model.transform(df))
         preds[split] = p
         rows += _metrics(p, split, "gbt")
         # baselines
@@ -100,7 +101,7 @@ def train_laptime_model(cfg: Config, lake: Lake, full: bool = False) -> dict:
     lake.overwrite(out, "ml", "laptime_predictions", ["season"])
 
     # partial dependence on fuel load: learned seconds per kg vs the assumed constant
-    sample = test.limit(5000).cache()
+    sample = cache(test.limit(5000))
     pd_rows = []
     for fuel in (0.0, 20.0, 40.0, 60.0, 80.0, 100.0):
         v = model.transform(sample.withColumn("fuel_kg", F.lit(fuel))).agg(F.avg("prediction")).collect()[0][0]
@@ -127,7 +128,7 @@ def train_laptime_model(cfg: Config, lake: Lake, full: bool = False) -> dict:
     except Exception:  # pragma: no cover
         pass
     for p in preds.values():
-        p.unpersist()
-    data.unpersist()
+        unpersist(p)
+    unpersist(data)
     summary = {f"{s}_{m}": round(v, 3) for mod, s, m, v, n in rows if mod == "gbt" and m in ("mae", "r2")}
     return summary

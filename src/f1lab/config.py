@@ -66,6 +66,8 @@ class Config:
 
     # ---- paths -----------------------------------------------------------
     def _resolve(self, p: str) -> str:
+        # "{catalog}" lets volume paths follow the catalog (e.g. /Volumes/{catalog}/raw/files)
+        p = p.replace("{catalog}", self.catalog)
         if "://" in p or p.startswith("/Volumes") or p.startswith("dbfs:"):
             return p
         path = Path(p)
@@ -87,7 +89,7 @@ class Config:
 
     @property
     def catalog(self) -> str:
-        return os.environ.get("F1LAB_CATALOG", self.get("storage.catalog", "f1lab"))
+        return os.environ.get("F1LAB_CATALOG") or self.get("storage.catalog", "f1lab")
 
     # ---- scope -------------------------------------------------------------
     @property

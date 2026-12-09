@@ -1,15 +1,36 @@
 """SparkSession factory that works both locally (delta-spark pip) and on Databricks."""
 from __future__ import annotations
 
+import logging
 import os
 
-from pyspark.sql import SparkSession
+from pyspark.sql import DataFrame, SparkSession
+
+log = logging.getLogger(__name__)
 
 _SPARK: SparkSession | None = None
 
 
 def on_databricks() -> bool:
     return "DATABRICKS_RUNTIME_VERSION" in os.environ
+
+
+def cache(df: DataFrame) -> DataFrame:
+    """df.cache() where supported. Serverless compute (Spark Connect, e.g. Databricks Free Edition)
+    may reject persist; the pipeline is correct without caching, only slower, so fall back to df."""
+    try:
+        return df.cache()
+    except Exception as e:  # noqa: BLE001 - any persist error is non-fatal
+        log.info("caching not available here (%s); continuing without it", type(e).__name__)
+        return df
+
+
+def unpersist(*dfs: DataFrame) -> None:
+    for df in dfs:
+        try:
+            df.unpersist()
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def get_spark(app_name: str = "f1-strategy-lab") -> SparkSession:

@@ -3,5 +3,5 @@ command: ["streamlit", "run", "app/Home.py", "--server.headless", "true"]
 env:
   - name: DATABRICKS_WAREHOUSE_ID
     valueFrom: warehouse
-  - name: F1LAB_CATALOG
+  - name: F1LAB_CATALOG          # set to "workspace" if the pipeline uses --catalog workspace
     value: f1lab

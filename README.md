@@ -144,8 +144,12 @@ Databricks SQL warehouse when deployed as a Databricks App.
   It runs every Monday at 06:00 UTC, after the race weekend, with retries on ingestion. The
   `conf/databricks.yml` profile stores tables in Unity Catalog (`f1lab.<layer>.<table>`) and raw files in a
   volume. The web app is deployed as a Databricks App (`resources/f1lab_app.app.yml`, `app.yaml`).
+  The job runs on serverless compute, so it also works on Databricks Free Edition (at most 4 tasks run at
+  once; the Free Edition limit is 5). Caching is skipped automatically where serverless does not support it.
+  If `CREATE CATALOG` is not allowed, use the built-in `workspace` catalog: deploy with
+  `--var catalog=workspace`, pass `--catalog workspace` to the CLI, and set `F1LAB_CATALOG` in `app.yaml`.
   ```bash
-  databricks bundle deploy -t dev
+  databricks bundle deploy -t dev --var warehouse_id=<SQL warehouse id>
   ```
   ```bash
   databricks bundle run f1lab_pipeline -t dev

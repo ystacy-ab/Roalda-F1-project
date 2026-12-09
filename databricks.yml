@@ -18,13 +18,11 @@ sync:
 
 variables:
   catalog:
-    description: Unity Catalog catalog holding the lakehouse schemas
+    # Free Edition: if CREATE CATALOG is not allowed, deploy with --var catalog=workspace
+    description: Unity Catalog catalog holding the lakehouse schemas (and the raw.files volume)
     default: f1lab
   warehouse_id:
     description: SQL warehouse the web app queries
-    default: ""
-  notification_email:
-    description: who is told when a run fails
     default: ""
 
 targets:

@@ -26,6 +26,7 @@ from pyspark.sql import functions as F
 
 from .config import Config
 from .storage import Lake
+from .spark import cache, unpersist
 
 log = logging.getLogger(__name__)
 PART = ["season", "round"]
@@ -219,9 +220,9 @@ def build_gold(cfg: Config, lake: Lake, full: bool = False) -> dict:
     events = lake.read("silver", "events")
     out = {}
     if rounds != []:
-        feats = lap_features(lake, rounds, events).cache()
+        feats = cache(lap_features(lake, rounds, events))
         lake.overwrite_partitions(feats, "gold", "lap_features", PART)
-        st = stints(feats).cache()
+        st = cache(stints(feats))
         lake.overwrite_partitions(st, "gold", "stints", PART)
         lake.overwrite_partitions(race_strategies(st, lake, rounds), "gold", "race_strategies", PART)
         lake.overwrite_partitions(pit_stops(lake, rounds, feats), "gold", "pit_stops", PART)
@@ -236,7 +237,7 @@ def build_gold(cfg: Config, lake: Lake, full: bool = False) -> dict:
         lake.log_processed("gold", processed)
         out["rounds"] = len(processed)
         out["laps"] = feats.count()
-        feats.unpersist(); st.unpersist()
+        unpersist(feats, st)
 
     if lake.exists("silver", "telemetry") and tel_rounds != []:
         feats = lake.read_rounds("gold", "lap_features", tel_rounds)

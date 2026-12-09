@@ -34,6 +34,7 @@ from pyspark.sql import functions as F
 
 from ..config import Config
 from ..storage import Lake
+from ..spark import cache, unpersist
 
 log = logging.getLogger(__name__)
 
@@ -184,10 +185,10 @@ def train_tyre_models(cfg: Config, lake: Lake, full: bool = False) -> dict:
             .where((F.col("session") == "R") & F.col("is_clean") & F.col("compound").isin(*DRY)
                    & F.col("tyre_life").between(1, max_life) & F.col("delta_to_driver_ref_s").between(-5, 8))
             .select("season", "round", "circuit_id", "regulation_era", "compound", "tyre_life", "lap_number",
-                    "delta_to_driver_ref_s")
-            .cache())
+                    "delta_to_driver_ref_s"))
+    laps = cache(laps)
 
-    race = laps.groupBy("season", "round").applyInPandas(_race_fitter, FIT_SCHEMA).cache()
+    race = cache(laps.groupBy("season", "round").applyInPandas(_race_fitter, FIT_SCHEMA))
     gamma = race.groupBy("season", "round").agg(F.first("gamma").alias("gamma"))
     mean_lap = laps.groupBy("season", "round").agg(F.avg("lap_number").alias("mean_lap"))
     detr = (laps.join(gamma, ["season", "round"], "left").join(mean_lap, ["season", "round"])
@@ -220,8 +221,8 @@ def train_tyre_models(cfg: Config, lake: Lake, full: bool = False) -> dict:
                    F.expr("percentile_approx(delta_to_driver_ref_s, 0.5)").alias("median_delta_s"),
                    F.stddev("delta_to_driver_ref_s").alias("std_delta_s"), F.count("*").alias("n")))
     lake.overwrite(points, "ml", "tyre_deg_points")
-    race.unpersist()
-    laps.unpersist()
+    unpersist(race)
+    unpersist(laps)
     counts = fits_pd.groupby(["level", "is_valid"]).size().to_dict()
     log.info("tyre fits (level, valid): %s", counts)
     return {f"{k[0]}_{'valid' if k[1] else 'rejected'}": int(v) for k, v in counts.items()}

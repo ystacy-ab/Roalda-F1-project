@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import logging
+import os
 import sys
 import time
 from dataclasses import dataclass, field
@@ -95,6 +96,7 @@ def main(argv: list[str] | None = None) -> int:
             sp.add_argument("--tasks", help="comma separated subset of tasks")
             sp.add_argument("--from", dest="start_from", choices=list(TASK_BY_NAME), help="run this task and everything downstream")
         sp.add_argument("--profile", default=None, help="config profile in conf/ (default: $F1LAB_PROFILE or pipeline)")
+        sp.add_argument("--catalog", help="Unity Catalog catalog for the databricks profile (default: f1lab)")
         sp.add_argument("--seasons", help="override seasons, e.g. 2024,2025")
         sp.add_argument("--events", help="override events, e.g. 'Italian Grand Prix'")
         sp.add_argument("--full", action="store_true", help="recompute all partitions, not only new rounds")
@@ -111,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{name:18s} <- {', '.join(t.deps) or '-':55s} {t.description}")
         return 0
 
+    if args.catalog:
+        os.environ["F1LAB_CATALOG"] = args.catalog
     seasons = [int(s) for s in args.seasons.split(",")] if args.seasons else None
     events = [e.strip() for e in args.events.split(",")] if args.events else None
     cfg = load_config(args.profile, seasons=seasons, events=events)

@@ -1,0 +1,8 @@
+data/
+logs/
+.venv/
+.databricks/
+__pycache__/
+.pytest_cache/
+.DS_Store
+.claude/

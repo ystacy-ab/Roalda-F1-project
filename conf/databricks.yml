@@ -1,13 +1,18 @@
 # Databricks profile: Unity Catalog tables + a volume for raw files, models and caches.
-# Create once:  CREATE CATALOG f1lab; CREATE SCHEMA f1lab.raw; CREATE VOLUME f1lab.raw.files;
+# Create once (SQL editor):
+#   CREATE CATALOG IF NOT EXISTS f1lab; CREATE SCHEMA IF NOT EXISTS f1lab.raw; CREATE VOLUME IF NOT EXISTS f1lab.raw.files;
+# Databricks Free Edition may not allow CREATE CATALOG: then use the built-in `workspace` catalog
+#   CREATE SCHEMA IF NOT EXISTS workspace.raw; CREATE VOLUME IF NOT EXISTS workspace.raw.files;
+# and pass --catalog workspace to the CLI (the job and app take it from the bundle variable `catalog`).
+# "{catalog}" below is replaced by the active catalog.
 extends: pipeline.yml
 
 storage:
-  landing_root: /Volumes/f1lab/raw/files/landing
-  lake_root: /Volumes/f1lab/raw/files/lake      # model artefacts + run state
-  mode: catalog                                 # Delta tables as f1lab.<layer>.<table>
-  catalog: f1lab
+  landing_root: /Volumes/{catalog}/raw/files/landing
+  lake_root: /Volumes/{catalog}/raw/files/lake      # model artefacts + run state
+  mode: catalog                                     # Delta tables as <catalog>.<layer>.<table>
+  catalog: f1lab                                    # overridden by --catalog / $F1LAB_CATALOG
 
 timing:
-  fastf1_cache: /Volumes/f1lab/raw/files/fastf1_cache
+  fastf1_cache: /Volumes/{catalog}/raw/files/fastf1_cache
   max_workers: 32

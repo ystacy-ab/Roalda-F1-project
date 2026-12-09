@@ -2,7 +2,9 @@
 import os
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+# Serverless does not guarantee the working directory, so locate src/ from this file's own path.
+_this = globals().get("__file__") or (sys.argv[0] if sys.argv and sys.argv[0] else os.path.join(os.getcwd(), "run_task.py"))
+HERE = os.path.dirname(os.path.abspath(_this))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "src"))
 
 from f1lab.pipeline import main  # noqa: E402

@@ -19,6 +19,7 @@ from pyspark.sql import functions as F
 
 from ..config import DRY_COMPOUND_ORDER, WET_COMPOUNDS, Config
 from ..storage import Lake
+from ..spark import cache, unpersist
 
 log = logging.getLogger(__name__)
 PART = ["season", "round"]
@@ -120,7 +121,12 @@ def build_laps(cfg: Config, lake: Lake, rounds) -> DataFrame:
             .withColumn("is_clean", base_ok & F.col("is_accurate") & ~F.coalesce(F.col("is_outlier"), F.lit(False))))
 
     # fuel model (race sessions only): linear burn, fuel at mid-lap
-    start_fuel = F.create_map(*[x for s in cfg.seasons for x in (F.lit(s), F.lit(cfg.start_fuel_kg(s)))])
+    # Cover every configured season, not only a --seasons override: rounds of other seasons can still be
+    # recomputed (e.g. --full), and a missing key would silently give them zero fuel.
+    fuel_seasons = sorted({int(s) for s in cfg.get("scope.seasons")} | set(cfg.seasons)
+                          | {int(s) for s in cfg.get("domain.start_fuel_kg")})
+    fuel_seasons = range(fuel_seasons[0], fuel_seasons[-1] + 1)
+    start_fuel = F.create_map(*[x for s in fuel_seasons for x in (F.lit(s), F.lit(cfg.start_fuel_kg(s)))])
     fuel_start = F.when(F.col("session") == "R", start_fuel[F.col("season")]).when(
         F.col("session") == "S",
         start_fuel[F.col("season")] * F.least(F.lit(1.0), F.col("total_laps") / F.coalesce(F.col("race_laps_r"), F.col("total_laps") * 3)) * 1.1)
@@ -241,7 +247,7 @@ def build_silver(cfg: Config, lake: Lake, full: bool = False) -> dict:
     if rounds == []:
         log.info("silver: nothing new")
         return {"rounds": 0}
-    laps = build_laps(cfg, lake, rounds).cache()
+    laps = cache(build_laps(cfg, lake, rounds))
     lake.overwrite_partitions(laps, "silver", "laps", PART)
     lake.overwrite_partitions(build_track_status(lake, rounds), "silver", "track_status", PART)
     if lake.exists("bronze", "race_control"):
@@ -257,5 +263,5 @@ def build_silver(cfg: Config, lake: Lake, full: bool = False) -> dict:
         (r["season"], r["round"]) for r in lake.read("bronze", "sessions").select("season", "round").distinct().collect()]
     lake.log_processed("silver", processed)
     n = laps.count()
-    laps.unpersist()
+    unpersist(laps)
     return {"rounds": len(processed), "laps": n}

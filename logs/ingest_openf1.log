@@ -1,6 +1,0 @@
-15:20:15 INFO f1lab: profile=local.yml tasks=['ingest_openf1']
-15:20:15 INFO f1lab: ▶ ingest_openf1 — stints, pit, weather (2023+) -> landing
-15:23:39 INFO f1lab.ingest.openf1: openf1 2025 done
-15:27:13 INFO f1lab.ingest.openf1: openf1 2026 done
-15:27:13 INFO f1lab: ✔ ingest_openf1 finished in 418.0s {'meetings': 49, 'failed': 0}
-15:27:13 INFO f1lab: pipeline finished in 7.0 min
