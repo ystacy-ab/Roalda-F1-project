@@ -4,6 +4,7 @@ Big Data final project (APPS UCU, 2026), Track 1: Data Engineering, Analytics & 
 Team: Anastasiia Yablunovska, Anastasia Liubenchuk, Tetiana Moroz, Daryna Nychyporuk.
 
 **Presentation:** [F1 Strategy Lab (Canva)](https://canva.link/fpevh68jvkh0yaj)
+
 **DEMO link:** [link](https://f1-strategy-lab-7474650486058939.aws.databricksapps.com)
 ## 1. Problem
 
