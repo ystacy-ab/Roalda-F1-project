@@ -1,0 +1,12 @@
+# Databricks App serving the Streamlit dashboard; it queries the gold/ml/analysis tables through a SQL warehouse.
+resources:
+  apps:
+    f1lab_app:
+      name: f1-strategy-lab
+      description: F1 Strategy Lab dashboard (driver duel, tyre degradation, strategy simulator, race review)
+      source_code_path: ..
+      resources:
+        - name: warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE

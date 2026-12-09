@@ -1,0 +1,14 @@
+15:20:15 INFO f1lab: profile=local.yml tasks=['ingest_jolpica']
+15:20:16 INFO f1lab: ▶ ingest_jolpica — results, pit stops, circuits -> landing
+15:21:23 INFO f1lab.ingest.jolpica: jolpica 2018 done
+15:23:23 INFO f1lab.ingest.jolpica: jolpica 2019 done
+15:25:20 INFO f1lab.ingest.jolpica: jolpica 2020 done
+15:26:39 INFO f1lab.ingest.jolpica: jolpica 2021 done
+15:28:29 INFO f1lab.ingest.jolpica: jolpica 2022 done
+15:30:29 INFO f1lab.ingest.jolpica: jolpica 2023 done
+15:32:30 INFO f1lab.ingest.jolpica: jolpica 2024 done
+15:34:31 INFO f1lab.ingest.jolpica: jolpica 2025 done
+15:36:31 INFO f1lab.ingest.jolpica: jolpica 2026 done
+15:36:31 INFO f1lab.ingest.jolpica: jolpica: 336 requests
+15:36:31 INFO f1lab: ✔ ingest_jolpica finished in 975.0s {'requests': 336}
+15:36:31 INFO f1lab: pipeline finished in 16.3 min

@@ -1,0 +1,2 @@
+[console_scripts]
+f1lab = f1lab.pipeline:main

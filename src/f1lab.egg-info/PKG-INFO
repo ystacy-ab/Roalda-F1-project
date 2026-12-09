@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: f1lab
+Version: 0.1.0
+Summary: F1 Strategy Lab: lakehouse pipeline, tyre/lap-time models and Monte Carlo strategy simulator on public F1 data
+Requires-Python: <3.14,>=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: pyspark>=3.5
+Requires-Dist: delta-spark>=3.2
+Requires-Dist: pandas>=2.0
+Requires-Dist: numpy>=1.26
+Requires-Dist: pyarrow>=14
+Requires-Dist: pyyaml>=6
+Requires-Dist: requests>=2.31
+Requires-Dist: fastf1>=3.4
+Provides-Extra: app
+Requires-Dist: streamlit>=1.35; extra == "app"
+Requires-Dist: plotly>=5.20; extra == "app"
+Requires-Dist: deltalake>=0.18; extra == "app"
+Provides-Extra: reports
+Requires-Dist: matplotlib>=3.8; extra == "reports"
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

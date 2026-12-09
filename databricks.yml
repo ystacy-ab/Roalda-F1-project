@@ -1,0 +1,35 @@
+# Databricks Asset Bundle: deploys the scheduled pipeline (Databricks Workflows) and the web app.
+#   databricks bundle validate
+#   databricks bundle deploy -t dev
+#   databricks bundle run f1lab_pipeline -t dev
+bundle:
+  name: f1-strategy-lab
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - data/**
+    - logs/**
+    - reports/**
+    - .venv/**
+    - "**/__pycache__/**"
+
+variables:
+  catalog:
+    description: Unity Catalog catalog holding the lakehouse schemas
+    default: f1lab
+  warehouse_id:
+    description: SQL warehouse the web app queries
+    default: ""
+  notification_email:
+    description: who is told when a run fails
+    default: ""
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
